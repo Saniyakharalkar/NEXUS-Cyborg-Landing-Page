@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Human. Evolved.</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0a0a0f;
+    --navy: #0d0d1a;
+    --cyan: #00f5ff;
+    --magenta: #ff006e;
+    --titanium: #c8c8d4;
+    --dim: #5a5a7a;
+    --panel: rgba(0,245,255,0.04);
+    --border: rgba(0,245,255,0.15);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--titanium);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.12) 2px,
+      rgba(0,0,0,0.12) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.4;
+  }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(180deg, rgba(10,10,15,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.6);
+  }
+
+  .nav-logo span { color: var(--magenta); }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--dim);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::before {
+    content: '//';
+    color: var(--cyan);
+    margin-right: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::before { opacity: 1; }
+
+  .nav-cta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--void);
+    background: var(--cyan);
+    border: none;
+    padding: 10px 24px;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-cta:hover {
+    background: var(--magenta);
+    box-shadow: 0 0 30px rgba(255,0,110,0.5);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Circuit background lines */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent 49.5%, rgba(0,245,255,0.04) 49.5%, rgba(0,245,255,0.04) 50.5%, transparent 50.5%),
+      linear-gradient(0deg, transparent 49.5%, rgba(0,245,255,0.04) 49.5%, rgba(0,245,255,0.04) 50.5%, transparent 50.5%);
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--magenta);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--magenta);
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  h1 .line-cyan { color: var(--cyan); display: block; text-shadow: 0 0 40px rgba(0,245,255,0.4); }
+  h1 .line-dim { color: var(--dim); display: block; }
+
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--dim);
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 32px 0 48px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--void);
+    background: var(--cyan);
+    border: none;
+    padding: 16px 36px;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: 0 0 50px rgba(0,245,255,0.6);
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: transparent;
+    border: 1px solid rgba(0,245,255,0.3);
+    padding: 16px 36px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--cyan);
+    background: rgba(0,245,255,0.06);
+    box-shadow: 0 0 30px rgba(0,245,255,0.15);
+  }
+
+  /* ── CYBORG VISUAL ── */
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .cyborg-frame {
+    position: relative;
+    width: 440px;
+    height: 520px;
+  }
+
+  /* SVG cyborg face */
+  .cyborg-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* HUD corners */
+  .hud-corner {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-color: var(--cyan);
+    border-style: solid;
+    opacity: 0.7;
+  }
+  .hud-tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+  .hud-tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+  .hud-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+  .hud-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+  /* HUD data overlays */
+  .hud-data {
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--cyan);
+    opacity: 0.7;
+    line-height: 1.8;
+  }
+  .hud-tl-data { top: 36px; left: 4px; }
+  .hud-br-data { bottom: 36px; right: 4px; text-align: right; }
+
+  .hud-scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0.5;
+    animation: scan 3s linear infinite;
+  }
+
+  @keyframes scan {
+    0% { top: 0; opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse-dot 1.4s ease-in-out infinite;
+    margin-right: 6px;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--cyan); }
+    50% { opacity: 0.3; box-shadow: none; }
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    padding: 0 48px;
+    margin-bottom: 0;
+  }
+
+  .stats-inner {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .stat-item {
+    padding: 0 40px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-item:first-child { border-left: 1px solid var(--border); }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 2.4rem;
+    color: #fff;
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-num .accent { color: var(--cyan); }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    display: block;
+    margin-top: 8px;
+  }
+
+  /* ── SECTION SHARED ── */
+  section {
+    padding: 100px 48px;
+    position: relative;
+  }
+
+  .section-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* ── CAPABILITIES ── */
+  .capabilities { background: var(--navy); }
+
+  .cap-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 64px;
+  }
+
+  .cap-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cap-list li {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    padding: 12px 16px;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .cap-list li:hover, .cap-list li.active {
+    color: var(--cyan);
+    border-left-color: var(--cyan);
+    background: rgba(0,245,255,0.04);
+  }
+
+  .cap-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .cap-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .cap-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 40px; height: 2px;
+    background: var(--cyan);
+  }
+
+  .cap-card:hover {
+    border-color: rgba(0,245,255,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(0,245,255,0.06);
+  }
+
+  .cap-card-icon {
+    width: 44px; height: 44px;
+    margin-bottom: 20px;
+    color: var(--cyan);
+  }
+
+  .cap-card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+
+  .cap-card p {
+    font-size: 0.85rem;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+
+  .cap-card-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--magenta);
+    text-transform: uppercase;
+  }
+
+  /* ── AUGMENTATION PROCESS ── */
+  .process { position: relative; }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: 64px;
+  }
+
+  .process-step {
+    padding: 48px 40px;
+    border: 1px solid var(--border);
+    margin: -1px;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .process-step:hover { background: var(--panel); }
+
+  .process-step::after {
+    content: '';
+    position: absolute;
+    top: 50%; right: -1px;
+    width: 1px; height: 40%;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .process-step:hover::after { opacity: 1; }
+
+  .step-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: rgba(0,245,255,0.08);
+    line-height: 1;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .step-desc {
+    font-size: 0.9rem;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+
+  .step-bar {
+    margin-top: 28px;
+    height: 2px;
+    background: rgba(0,245,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    animation: fill-bar 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes fill-bar {
+    from { width: 20%; }
+    to { width: 90%; }
+  }
+
+  /* ── TESTIMONIAL ── */
+  .testimonial {
+    background: var(--navy);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .testimonial-quote {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+    max-width: 800px;
+    margin: 0 auto 40px;
+    letter-spacing: -0.01em;
+  }
+
+  .testimonial-quote em {
+    font-style: normal;
+    color: var(--cyan);
+  }
+
+  .testimonial-author {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  .quote-marks {
+    font-family: 'Orbitron', monospace;
+    font-size: 6rem;
+    line-height: 0.5;
+    color: rgba(0,245,255,0.06);
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  /* ── INTEGRATION ── */
+  .integrations { background: var(--void); }
+
+  .integrations-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: end;
+    margin-bottom: 64px;
+  }
+
+  .integrations-desc {
+    font-size: 0.9rem;
+    color: var(--dim);
+    line-height: 1.8;
+    align-self: end;
+  }
+
+  .integration-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .integration-item {
+    background: var(--void);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .integration-item:hover { background: var(--panel); }
+
+  .integration-icon {
+    width: 36px; height: 36px;
+    color: var(--dim);
+    transition: color 0.2s;
+  }
+
+  .integration-item:hover .integration-icon { color: var(--cyan); }
+
+  .integration-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 120px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(0,245,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(ellipse, rgba(255,0,110,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    margin-bottom: 24px;
+    position: relative; z-index: 1;
+  }
+
+  .cta-section p {
+    font-size: 1rem;
+    color: var(--dim);
+    max-width: 480px;
+    margin: 0 auto 48px;
+    line-height: 1.7;
+    position: relative; z-index: 1;
+  }
+
+  .cta-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--navy);
+  }
+
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+  }
+
+  .footer-logo span { color: var(--magenta); }
+
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--dim);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--cyan); }
+
+  /* ── GLITCH ANIMATION ── */
+  @keyframes glitch {
+    0%, 90%, 100% { clip-path: none; transform: none; }
+    92% { clip-path: polygon(0 20%, 100% 20%, 100% 30%, 0 30%); transform: translateX(-4px); }
+    94% { clip-path: polygon(0 60%, 100% 60%, 100% 70%, 0 70%); transform: translateX(4px); }
+    96% { clip-path: polygon(0 10%, 100% 10%, 100% 15%, 0 15%); transform: translateX(-2px); }
+    98% { clip-path: none; transform: none; }
+  }
+
+  .glitch-text {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch-text::before,
+  .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+
+  .glitch-text::before {
+    color: var(--magenta);
+    animation: glitch 6s infinite;
+    animation-delay: 0.1s;
+  }
+
+  .glitch-text::after {
+    color: var(--cyan);
+    animation: glitch 6s infinite;
+    animation-delay: 0.2s;
+  }
+
+  /* ── PROGRESS RINGS ── */
+  .augment-metrics {
+    display: flex;
+    gap: 48px;
+    margin-top: 48px;
+  }
+
+  .metric {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .metric-ring {
+    position: relative;
+    width: 56px; height: 56px;
+    flex-shrink: 0;
+  }
+
+  .metric-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .metric-ring-track {
+    fill: none;
+    stroke: rgba(0,245,255,0.1);
+    stroke-width: 3;
+  }
+
+  .metric-ring-fill {
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 138;
+    transition: stroke-dashoffset 1s ease;
+  }
+
+  .metric-label-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .metric-info h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .metric-info p {
+    font-size: 0.75rem;
+    color: var(--dim);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 120px 24px 60px;
+      text-align: center;
+    }
+
+    .hero-eyebrow { justify-content: center; }
+    .hero-sub { margin: 24px auto 40px; }
+    .hero-actions { justify-content: center; }
+
+    .hero-visual {
+      margin-top: 48px;
+    }
+
+    .cyborg-frame { width: 300px; height: 360px; }
+
+    .stats-bar { padding: 0 24px; }
+    .stats-inner { grid-template-columns: repeat(2, 1fr); }
+    .stat-item { padding: 20px; }
+
+    section { padding: 72px 24px; }
+
+    .cap-grid { grid-template-columns: 1fr; gap: 40px; }
+    .cap-cards { grid-template-columns: 1fr; }
+    .cap-list { flex-direction: row; flex-wrap: wrap; }
+
+    .process-grid { grid-template-columns: 1fr; }
+    .process-step::after { display: none; }
+
+    .integrations-header { grid-template-columns: 1fr; gap: 24px; }
+    .integration-grid { grid-template-columns: repeat(3, 1fr); }
+
+    footer { flex-direction: column; gap: 24px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <div class="nav-logo">NEX<span>U</span>S</div>
+  <ul class="nav-links">
+    <li><a href="#capabilities">Capabilities</a></li>
+    <li><a href="#process">Protocol</a></li>
+    <li><a href="#integrations">Systems</a></li>
+  </ul>
+  <button class="nav-cta">Initialize</button>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="status-dot"></span>
+      System Online — Build v4.9.2
+    </div>
+    <h1>
+      <span class="line-dim">Human.</span>
+      <span class="glitch-text line-cyan" data-text="Evolved.">Evolved.</span>
+    </h1>
+    <p class="hero-sub">
+      Neural augmentation technology that bridges the gap between biological limits and synthetic potential. Your body. Reimagined.
+    </p>
+
+    <div class="augment-metrics">
+      <div class="metric">
+        <div class="metric-ring">
+          <svg viewBox="0 0 56 56" width="56" height="56">
+            <circle class="metric-ring-track" cx="28" cy="28" r="22"/>
+            <circle class="metric-ring-fill" cx="28" cy="28" r="22" style="stroke-dashoffset:20"/>
+          </svg>
+          <div class="metric-label-center">87%</div>
+        </div>
+        <div class="metric-info">
+          <h4>Neural Sync</h4>
+          <p>Cortical link</p>
+        </div>
+      </div>
+      <div class="metric">
+        <div class="metric-ring">
+          <svg viewBox="0 0 56 56" width="56" height="56">
+            <circle class="metric-ring-track" cx="28" cy="28" r="22"/>
+            <circle class="metric-ring-fill" cx="28" cy="28" r="22" style="stroke: var(--magenta); stroke-dashoffset:41"/>
+          </svg>
+          <div class="metric-label-center" style="color:var(--magenta)">70%</div>
+        </div>
+        <div class="metric-info">
+          <h4>Motor Uplink</h4>
+          <p>Reflex override</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-actions" style="margin-top: 40px;">
+      <a href="#" class="btn-primary">Begin Augmentation</a>
+      <a href="#" class="btn-ghost">View Protocols</a>
+    </div>
+  </div>
+
+  <!-- CYBORG VISUAL -->
+  <div class="hero-visual">
+    <div class="cyborg-frame">
+      <div class="hud-corner hud-tl"></div>
+      <div class="hud-corner hud-tr"></div>
+      <div class="hud-corner hud-bl"></div>
+      <div class="hud-corner hud-br"></div>
+      <div class="hud-scan-line"></div>
+
+      <div class="hud-data hud-tl-data">
+        ID: NX-7749<br>
+        STATUS: ACTIVE<br>
+        BIO: NOMINAL<br>
+        SYN: 87.4%
+      </div>
+      <div class="hud-data hud-br-data">
+        TEMP: 36.8°C<br>
+        POWER: 98%<br>
+        LINK: SECURE<br>
+        LAT: 2ms
+      </div>
+
+      <!-- SVG Cyborg Portrait -->
+      <svg class="cyborg-svg" viewBox="0 0 440 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="skinGrad" cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stop-color="#2a2a3a"/>
+            <stop offset="100%" stop-color="#0d0d1a"/>
+          </radialGradient>
+          <radialGradient id="glowEye" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00f5ff" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#00f5ff" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#00f5ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="glowEye2" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff006e" stop-opacity="1"/>
+            <stop offset="60%" stop-color="#ff006e" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#ff006e" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="glow-cyan">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow-magenta">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id="head-clip">
+            <ellipse cx="220" cy="200" rx="130" ry="155"/>
+          </clipPath>
+        </defs>
+
+        <!-- Background glow -->
+        <ellipse cx="220" cy="260" rx="160" ry="200" fill="url(#glowEye)" opacity="0.08"/>
+
+        <!-- Neck / body base -->
+        <rect x="155" y="330" width="130" height="140" rx="4" fill="#0d1020"/>
+        <rect x="168" y="340" width="104" height="4" rx="2" fill="rgba(0,245,255,0.2)"/>
+        <rect x="168" y="350" width="104" height="1" rx="1" fill="rgba(0,245,255,0.1)"/>
+
+        <!-- Body panel lines -->
+        <line x1="220" y1="345" x2="220" y2="460" stroke="rgba(0,245,255,0.15)" stroke-width="1"/>
+        <rect x="185" y="365" width="30" height="18" rx="2" fill="rgba(0,245,255,0.06)" stroke="rgba(0,245,255,0.2)" stroke-width="1"/>
+        <rect x="225" y="365" width="30" height="18" rx="2" fill="rgba(255,0,110,0.06)" stroke="rgba(255,0,110,0.2)" stroke-width="1"/>
+
+        <!-- Chest circuit lines -->
+        <path d="M185 395 L185 420 L200 420 L200 430" stroke="rgba(0,245,255,0.25)" stroke-width="1" fill="none"/>
+        <path d="M255 395 L255 420 L240 420 L240 430" stroke="rgba(255,0,110,0.25)" stroke-width="1" fill="none"/>
+        <circle cx="200" cy="432" r="3" fill="var(--cyan)" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;1;0.6" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="240" cy="432" r="3" fill="var(--magenta)" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;1;0.6" dur="2.2s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- Head shape -->
+        <ellipse cx="220" cy="200" rx="130" ry="155" fill="url(#skinGrad)"/>
+
+        <!-- Right side — mechanical half -->
+        <path d="M220 60 Q340 80 350 200 Q350 330 220 350 L220 60Z" fill="#111126" opacity="0.9"/>
+
+        <!-- Right mechanical plate detail -->
+        <path d="M260 90 Q330 110 340 180 Q345 240 310 300 L260 290 L260 90Z" fill="#0a0a1f" stroke="rgba(0,245,255,0.2)" stroke-width="1"/>
+
+        <!-- Circuit lines on right side -->
+        <path d="M280 120 L300 120 L300 140 L320 140" stroke="rgba(0,245,255,0.3)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M290 160 L310 160 L310 190" stroke="rgba(0,245,255,0.2)" stroke-width="1" fill="none"/>
+        <path d="M295 220 L320 220 L320 250 L300 250" stroke="rgba(0,245,255,0.25)" stroke-width="1" fill="none"/>
+        <path d="M280 270 L300 270 L300 290" stroke="rgba(0,245,255,0.2)" stroke-width="1" fill="none"/>
+
+        <!-- Circuit nodes -->
+        <circle cx="300" cy="140" r="2.5" fill="var(--cyan)" opacity="0.7"/>
+        <circle cx="320" cy="220" r="2.5" fill="var(--cyan)" opacity="0.7"/>
+        <circle cx="300" cy="250" r="2.5" fill="var(--cyan)" opacity="0.5"/>
+
+        <!-- Right skull plate seams -->
+        <path d="M260 90 L270 75" stroke="rgba(0,245,255,0.4)" stroke-width="1.5" fill="none"/>
+        <path d="M305 115 L315 100" stroke="rgba(0,245,255,0.3)" stroke-width="1" fill="none"/>
+
+        <!-- Mechanical ear / temple implant right -->
+        <rect x="342" y="175" width="22" height="40" rx="4" fill="#0a0a1f" stroke="rgba(0,245,255,0.4)" stroke-width="1.5"/>
+        <line x1="347" y1="185" x2="359" y2="185" stroke="rgba(0,245,255,0.5)" stroke-width="1"/>
+        <line x1="347" y1="192" x2="359" y2="192" stroke="rgba(0,245,255,0.3)" stroke-width="1"/>
+        <line x1="347" y1="199" x2="359" y2="199" stroke="rgba(0,245,255,0.2)" stroke-width="1"/>
+        <rect x="356" y="190" width="8" height="6" rx="1" fill="var(--cyan)" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;1;0.3;1;0.6" dur="2s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- Jaw / face structure -->
+        <path d="M130 240 Q120 300 160 330 Q190 345 220 350 L220 240Z" fill="#1a1a2e" opacity="0.6"/>
+
+        <!-- Left cheek organic texture -->
+        <ellipse cx="170" cy="255" rx="30" ry="20" fill="rgba(0,0,0,0.3)"/>
+
+        <!-- Forehead band -->
+        <path d="M100 160 Q105 130 150 115" stroke="rgba(0,245,255,0.15)" stroke-width="1" fill="none"/>
+
+        <!-- Eyes -->
+        <!-- Left eye (organic — glowing blue) -->
+        <ellipse cx="178" cy="210" rx="24" ry="16" fill="#000510"/>
+        <circle cx="178" cy="210" r="24" fill="none" stroke="rgba(0,245,255,0.15)" stroke-width="1"/>
+        <circle cx="178" cy="210" r="10" fill="url(#glowEye)" opacity="0.9"/>
+        <circle cx="178" cy="210" r="6" fill="#00f5ff" filter="url(#glow-cyan)"/>
+        <circle cx="178" cy="210" r="2" fill="#fff"/>
+        <!-- Eye shine -->
+        <circle cx="182" cy="206" r="1.5" fill="rgba(255,255,255,0.8)"/>
+        <!-- Eye glow bloom -->
+        <ellipse cx="178" cy="215" rx="20" ry="8" fill="rgba(0,245,255,0.08)"/>
+
+        <!-- Right eye (cybernetic — magenta lens) -->
+        <ellipse cx="268" cy="210" rx="26" ry="17" fill="#0a0010"/>
+        <!-- Lens rings -->
+        <circle cx="268" cy="210" r="24" fill="none" stroke="rgba(255,0,110,0.4)" stroke-width="1.5"/>
+        <circle cx="268" cy="210" r="18" fill="none" stroke="rgba(255,0,110,0.2)" stroke-width="1"/>
+        <circle cx="268" cy="210" r="12" fill="none" stroke="rgba(255,0,110,0.15)" stroke-width="1"/>
+        <circle cx="268" cy="210" r="8" fill="url(#glowEye2)" opacity="0.8"/>
+        <circle cx="268" cy="210" r="4" fill="#ff006e" filter="url(#glow-magenta)">
+          <animate attributeName="r" values="4;5;4" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <!-- Iris tick marks -->
+        <line x1="268" y1="187" x2="268" y2="192" stroke="rgba(255,0,110,0.5)" stroke-width="1.5"/>
+        <line x1="268" y1="228" x2="268" y2="233" stroke="rgba(255,0,110,0.5)" stroke-width="1.5"/>
+        <line x1="244" y1="210" x2="249" y2="210" stroke="rgba(255,0,110,0.5)" stroke-width="1.5"/>
+        <line x1="287" y1="210" x2="292" y2="210" stroke="rgba(255,0,110,0.5)" stroke-width="1.5"/>
+        <!-- Eye glow bloom -->
+        <ellipse cx="268" cy="216" rx="22" ry="10" fill="rgba(255,0,110,0.07)"/>
+
+        <!-- Brow structure -->
+        <path d="M152 192 Q168 184 200 187" stroke="rgba(200,200,212,0.5)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M240 187 Q260 183 290 192" stroke="rgba(0,245,255,0.4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- Nose -->
+        <path d="M215 235 Q210 260 205 272 Q212 278 220 278 Q228 278 235 272 Q230 260 225 235Z" fill="rgba(0,0,0,0.3)"/>
+
+        <!-- Lips -->
+        <path d="M195 295 Q207 288 220 290 Q233 288 245 295 Q233 310 220 312 Q207 310 195 295Z" fill="#2a1a24" stroke="rgba(255,0,110,0.2)" stroke-width="1"/>
+
+        <!-- Chin implant line -->
+        <path d="M205 315 Q220 322 235 315" stroke="rgba(0,245,255,0.2)" stroke-width="1" fill="none"/>
+        <line x1="220" y1="318" x2="220" y2="330" stroke="rgba(0,245,255,0.15)" stroke-width="1"/>
+
+        <!-- Top skull implants -->
+        <rect x="195" y="62" width="50" height="8" rx="4" fill="rgba(0,245,255,0.15)" stroke="rgba(0,245,255,0.3)" stroke-width="1"/>
+        <rect x="205" y="64" width="8" height="4" rx="2" fill="var(--cyan)" opacity="0.5">
+          <animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="227" y="64" width="8" height="4" rx="2" fill="var(--cyan)" opacity="0.3">
+          <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- Data stream lines from right eye -->
+        <path d="M292 210 L320 210 L325 195" stroke="rgba(255,0,110,0.2)" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+        <path d="M292 213 L330 213 L335 228" stroke="rgba(255,0,110,0.15)" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS BAR ── -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <span class="stat-num">4.<span class="accent">9</span>B</span>
+      <span class="stat-label">Neural operations / sec</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">0.<span class="accent">2</span>ms</span>
+      <span class="stat-label">Reflex latency</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">99.<span class="accent">97</span>%</span>
+      <span class="stat-label">Uptime record</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">3.<span class="accent">2</span>K+</span>
+      <span class="stat-label">Augmented subjects</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── CAPABILITIES ── -->
+<section class="capabilities" id="capabilities">
+  <div class="section-eyebrow">// System Capabilities</div>
+  <h2>What you gain.<br>What you become.</h2>
+  <div class="cap-grid">
+    <ul class="cap-list">
+      <li class="active">Neural Interface</li>
+      <li>Exoskeleton Mesh</li>
+      <li>Optical Upgrade</li>
+      <li>Cortex Expansion</li>
+      <li>Nano-Repair Systems</li>
+      <li>Sensory Override</li>
+    </ul>
+    <div class="cap-cards">
+      <div class="cap-card">
+        <svg class="cap-card-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="22" cy="22" r="8"/>
+          <path d="M22 2v6M22 36v6M2 22h6M36 22h6"/>
+          <path d="M8.5 8.5l4.2 4.2M31.3 31.3l4.2 4.2M8.5 35.5l4.2-4.2M31.3 12.7l4.2-4.2"/>
+          <circle cx="22" cy="22" r="18" stroke-dasharray="4 2"/>
+        </svg>
+        <h3>Neural Bridge</h3>
+        <p>Direct cortical interface enabling thought-to-action response with sub-millisecond latency across all synthetic systems.</p>
+        <span class="cap-card-tag">// Core Module</span>
+      </div>
+      <div class="cap-card">
+        <svg class="cap-card-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="8" y="8" width="28" height="28" rx="2"/>
+          <path d="M15 22h14M22 15v14"/>
+          <rect x="4" y="19" width="4" height="6" rx="1"/>
+          <rect x="36" y="19" width="4" height="6" rx="1"/>
+          <rect x="19" y="4" width="6" height="4" rx="1"/>
+          <rect x="19" y="36" width="6" height="4" rx="1"/>
+        </svg>
+        <h3>Reflex Override</h3>
+        <p>Predictive motor control that anticipates intent, reducing reaction time by 94% beyond biological baseline limits.</p>
+        <span class="cap-card-tag">// Motor System</span>
+      </div>
+      <div class="cap-card">
+        <svg class="cap-card-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="22" cy="22" r="6"/>
+          <path d="M22 10c6.6 0 12 5.4 12 12s-5.4 12-12 12-12-5.4-12-12 5.4-12 12-12"/>
+          <path d="M22 4c9.9 0 18 8.1 18 18s-8.1 18-18 18S4 31.9 4 22 12.1 4 22 4"/>
+        </svg>
+        <h3>Optical Array</h3>
+        <p>360° environmental mapping with thermal, UV, and electromagnetic spectrum overlays. See what was invisible.</p>
+        <span class="cap-card-tag">// Sensory</span>
+      </div>
+      <div class="cap-card">
+        <svg class="cap-card-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--magenta)">
+          <path d="M8 22h4l4-12 4 24 4-16 4 8h8"/>
+          <rect x="2" y="8" width="40" height="28" rx="2"/>
+        </svg>
+        <h3>Bio-Monitoring</h3>
+        <p>Real-time cellular health tracking, autonomous immune response amplification, and predictive failure prevention.</p>
+        <span class="cap-card-tag" style="color:var(--cyan)">// Biometric</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section class="process" id="process">
+  <div class="section-eyebrow">// Augmentation Protocol</div>
+  <h2>The path to synthesis.</h2>
+  <div class="process-grid">
+    <div class="process-step">
+      <span class="step-num">01</span>
+      <div class="step-title">Biological Mapping</div>
+      <p class="step-desc">Full neural topology scan and cellular baseline profiling. We map every synapse, every signal pathway, before a single implant is placed.</p>
+      <div class="step-bar"><div class="step-bar-fill" style="animation-delay:0s"></div></div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">02</span>
+      <div class="step-title">Synthetic Integration</div>
+      <p class="step-desc">Precision microsurgical placement of core modules. Nano-threads bond with existing neural tissue over 72 hours, creating a seamless bridge.</p>
+      <div class="step-bar"><div class="step-bar-fill" style="animation-delay:0.5s"></div></div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">03</span>
+      <div class="step-title">System Calibration</div>
+      <p class="step-desc">Adaptive AI calibrates your personal signal signature. The system learns your intent, your rhythm, until synthetic becomes indistinguishable from self.</p>
+      <div class="step-bar"><div class="step-bar-fill" style="animation-delay:1s"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIAL ── -->
+<section class="testimonial">
+  <span class="quote-marks">"</span>
+  <p class="testimonial-quote">
+    The boundary between where I end and the system begins has <em>dissolved completely.</em> I don't use Nexus. I <em>am</em> Nexus.
+  </p>
+  <div class="testimonial-author">Commander Ava Reiss — Subject NX-0041 — Active 14 months</div>
+</section>
+
+<!-- ── INTEGRATIONS ── -->
+<section class="integrations" id="integrations">
+  <div class="integrations-header">
+    <div>
+      <div class="section-eyebrow">// Compatible Systems</div>
+      <h2>Plug into<br>everything.</h2>
+    </div>
+    <p class="integrations-desc">
+      NEXUS operates on an open augmentation protocol, interfacing natively with all major exoskeletal frameworks, neural mesh platforms, and synthetic organ networks. Your ecosystem. Unified.
+    </p>
+  </div>
+  <div class="integration-grid">
+    <!-- Integration items with SVG icons -->
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="12"/><path d="M18 6v24M6 18h24"/><circle cx="18" cy="18" r="4"/></svg>
+      <span class="integration-name">CortexOS</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="24" height="24" rx="2"/><path d="M12 18h12M18 12v12"/></svg>
+      <span class="integration-name">SynapseLab</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 3L33 12v12L18 33 3 24V12z"/><path d="M18 12v12M12 15l6 9 6-9"/></svg>
+      <span class="integration-name">ArmaTech</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="14" stroke-dasharray="6 3"/><circle cx="18" cy="18" r="6"/></svg>
+      <span class="integration-name">NeuroGrid</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 18h6l4-8 4 16 4-12 4 4h6"/></svg>
+      <span class="integration-name">BioSync</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="8" width="20" height="20" rx="10"/><circle cx="18" cy="18" r="4"/><path d="M18 4v4M18 28v4M4 18h4M28 18h4"/></svg>
+      <span class="integration-name">OcuLink</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18c0-5 4.5-9 9-9s9 4 9 9-4.5 9-9 9"/><path d="M18 12v6l4 4"/></svg>
+      <span class="integration-name">ChronoPulse</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="18,4 32,12 32,24 18,32 4,24 4,12"/><circle cx="18" cy="18" r="5"/></svg>
+      <span class="integration-name">VaultCore</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 12h24M6 18h18M6 24h12"/></svg>
+      <span class="integration-name">DataWeave</span>
+    </div>
+    <div class="integration-item">
+      <svg class="integration-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="10" r="4"/><circle cx="10" cy="26" r="4"/><circle cx="26" cy="26" r="4"/><path d="M18 14v6l-4.5 4M18 14v6l4.5 4"/></svg>
+      <span class="integration-name">NexLink</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div class="section-eyebrow">// Begin Your Evolution</div>
+  <h2>Ready to<br><span style="color:var(--cyan)">transcend?</span></h2>
+  <p>Applications are open for the next cohort. Your transformation begins with a single neural handshake.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn-primary">Apply for Augmentation</a>
+    <a href="#" class="btn-ghost">Download Specification</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">NEX<span>U</span>S</div>
+  <span class="footer-copy">© 2157 NEXUS Corp. All synthetic rights reserved.</span>
+  <ul class="footer-links">
+    <li><a href="#">Privacy Protocol</a></li>
+    <li><a href="#">Terms of Synthesis</a></li>
+    <li><a href="#">Ethics Board</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+</body>
+</html>
